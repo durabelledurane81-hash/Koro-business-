@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102b26">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kôro Business">
+<title>Kôro Business</title>
+<style>
+:root {
+  --green:#102b26;
+  --light:#a3e6b5;
+  --bg:#f3f6f3;
+  --white:#fff;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:#17251e;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+header {
+  background:var(--green);
+  color:white;
+  padding:25px 18px;
+  border-radius:0 0 24px 24px;
+}
+header h1 {margin:0;font-size:25px}
+header p {color:#c3d9cc;margin:6px 0 0;font-size:13px}
+main {padding:16px;max-width:600px;margin:auto;padding-bottom:95px}
+.card {
+  background:white;
+  padding:17px;
+  border-radius:17px;
+  margin-bottom:14px;
+  box-shadow:0 2px 10px #102b260c;
+}
+.balance {
+  background:var(--green);
+  color:white;
+}
+.balance small {color:#c6ddce}
+.balance h2 {font-size:29px;margin:9px 0}
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat small {color:#718078}
+.stat strong {display:block;margin-top:8px;font-size:17px}
+h3 {margin:0 0 14px}
+input,select {
+  width:100%;
+  padding:14px;
+  border:1px solid #dce5de;
+  border-radius:11px;
+  font-size:16px;
+  margin:7px 0 13px;
+  background:white;
+}
+label {font-size:13px;font-weight:600}
+button {
+  border:0;
+  border-radius:11px;
+  padding:14px;
+  font-size:15px;
+  font-weight:650;
+  cursor:pointer;
+}
+.primary {
+  background:var(--green);
+  color:white;
+  width:100%;
+}
+.secondary {
+  background:#e3f3e7;
+  color:var(--green);
+}
+.tabs {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+  border-top:1px solid #e4eae5;
+}
+.tabs button {
+  background:transparent;
+  color:#63736a;
+  font-size:11px;
+  padding:8px 5px;
+}
+.tabs button.active {color:#167044}
+.tabs span {display:block;font-size:19px;margin-bottom:4px}
+.item {
+  padding:12px 0;
+  border-bottom:1px solid #edf0ed;
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:14px;
+}
+.item:last-child {border:0}
+.positive {color:#16834a}
+.negative {color:#c04444}
+.muted {color:#758078;font-size:12px}
+.hidden {display:none}
+.danger {background:#fff0f0;color:#b42318}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Kôro Business</h1>
+  <p>Gérez mieux. Gagnez plus.</p>
+</header>
+
+<main>
+  <section id="home">
+    <div class="card balance">
+      <small>Solde estimé (ventes - dépenses)</small>
+      <h2 id="profit">0 FCFA</h2>
+      <small>Votre activité en un coup d'œil</small>
+    </div>
+    <div class="stats">
+      <div class="card stat">
+        <small>💰 Ventes</small>
+        <strong id="salesTotal">0 FCFA</strong>
+      </div>
+      <div class="card stat">
+        <small>🧾 Dépenses</small>
+        <strong id="expensesTotal">0 FCFA</strong>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Bienvenue !</h3>
+      <p class="muted">Commencez par enregistrer une opération.</p>
+      <button class="primary" onclick="show('sales')">＋ Ajouter une vente</button>
+    </div>
+    <div class="card">
+      <h3>Dernières opérations</h3>
+      <div id="recent"></div>
+    </div>
+  </section>
+
+  <section id="sales" class="hidden">
+    <div class="card">
+      <h3>💰 Nouvelle vente</h3>
+      <label>Nom du produit ou service</label>
+      <input id="saleName" placeholder="Ex : Vente de chaussures">
+      <label>Montant en FCFA</label>
+      <input id="saleAmount" type="number" min="1" inputmode="decimal" placeholder="10000">
+      <button class="primary" onclick="addOperation('sale')">Enregistrer la vente</button>
+    </div>
+    <div class="card">
+      <h3>Historique des ventes</h3>
+      <div id="salesList"></div>
+    </div>
+  </section>
+
+  <section id="expenses" class="hidden">
+    <div class="card">
+      <h3>🧾 Nouvelle dépense</h3>
+      <label>Motif de la dépense</label>
+      <input id="expenseName" placeholder="Ex : Achat de marchandises">
+      <label>Montant en FCFA</label>
+      <input id="expenseAmount" type="number" min="1" inputmode="decimal" placeholder="5000">
+      <button class="primary" onclick="addOperation('expense')">Enregistrer la dépense</button>
+    </div>
+    <div class="card">
+      <h3>Historique des dépenses</h3>
+      <div id="expensesList"></div>
+    </div>
+  </section>
+
+  <section id="clients" class="hidden">
+    <div class="card">
+      <h3>👥 Ajouter un client</h3>
+      <label>Nom du client</label>
+      <input id="clientName" placeholder="Nom complet">
+      <label>Téléphone (facultatif)</label>
+      <input id="clientPhone" type="tel" placeholder="Numéro de téléphone">
+      <label>Dette éventuelle (FCFA)</label>
+      <input id="clientDebt" type="number" min="0" inputmode="decimal" placeholder="0">
+      <button class="primary" onclick="addClient()">Ajouter le client</button>
+    </div>
+    <div class="card">
+      <h3>Mes clients</h3>
+      <div id="clientsList"></div>
+    </div>
+  </section>
+
+  <section id="settings" class="hidden">
+    <div class="card">
+      <h3>⚙️ Mon espace</h3>
+      <p class="muted">Kôro Business — Version 1.0</p>
+      <p>Les données sont enregistrées localement dans ce navigateur sur cet iPhone.</p>
+      <button class="secondary" style="width:100%" onclick="exportData()">Télécharger mes données</button>
+      <p class="muted">Conservez régulièrement une copie de sauvegarde.</p>
+    </div>
+    <div class="card">
+      <h3>Attention</h3>
+      <p class="muted">Ne partagez pas votre téléphone avec des personnes non autorisées. La sauvegarde locale n'est pas une sauvegarde en ligne.</p>
+      <button class="danger" style="width:100%" onclick="resetData()">Effacer toutes mes données</button>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button class="active" data-page="home" onclick="show('home')"><span>🏠</span>Accueil</button>
+  <button data-page="sales" onclick="show('sales')"><span>💰</span>Ventes</button>
+  <button data-page="expenses" onclick="show('expenses')"><span>🧾</span>Dépenses</button>
+  <button data-page="clients" onclick="show('clients')"><span>👥</span>Clients</button>
+  <button data-page="settings" onclick="show('settings')"><span>⚙️</span>Options</button>
+</nav>
+
+<script>
+const KEY = "koro_business_v1";
+let data = {operations:[], clients:[]};
+
+function load() {
+  try {
+    const saved = localStorage.getItem(KEY);
+    if(saved) data = JSON.parse(saved);
+    if(!Array.isArray(data.operations)) data.operations=[];
+    if(!Array.isArray(data.clients)) data.clients=[];
+  } catch(e) {
+    data={operations:[],clients:[]};
+  }
+}
+function save() {
+  try {
+    localStorage.setItem(KEY,JSON.stringify(data));
+    return true;
+  } catch(e) {
+    alert("Sauvegarde impossible. Vérifiez l'espace disponible.");
+    return false;
+  }
+}
+function money(n) {
+  return Math.round(n).toLocaleString("fr-FR")+" FCFA";
+}
+function safe(text) {
+  return String(text).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+}
+function show(page) {
+  document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(page).classList.remove("hidden");
+  document.querySelectorAll(".tabs button").forEach(b=>{
+    b.classList.toggle("active",b.dataset.page===page);
+  });
+  render();
+}
+function addOperation(type) {
+  const name=document.getElementById(type==="sale"?"saleName":"expenseName").value.trim();
+  const amount=Number(document.getElementById(type==="sale"?"saleAmount":"expenseAmount").value);
+  if(!name || !Number.isFinite(amount) || amount<=0) {
+    alert("Veuillez saisir un nom et un montant valide.");
+    return;
+  }
+  data.operations.unshift({
+    id:Date.now()+Math.random(),
+    type,name,amount,
+    date:new Date().toISOString()
+  });
+  if(!save()) return;
+  document.getElementById(type==="sale"?"saleName":"expenseName").value="";
+  document.getElementById(type==="sale"?"saleAmount":"expenseAmount").value="";
+  render();
+  alert("Opération enregistrée !");
+}
+function addClient() {
+  const name=document.getElementById("clientName").value.trim();
+  const phone=document.getElementById("clientPhone").value.trim();
+  const debt=Number(document.getElementById("clientDebt").value||0);
+  if(!name || !Number.isFinite(debt) || debt<0) {
+    alert("Veuillez saisir un nom et une dette valide.");
+    return;
+  }
+  data.clients.push({id:Date.now()+Math.random(),name,phone,debt});
+  if(!save()) return;
+  document.getElementById("clientName").value="";
+  document.getElementById("clientPhone").value="";
+  document.getElementById("clientDebt").value="";
+  render();
+  alert("Client ajouté !");
+}
+function removeOperation(id) {
+  if(!confirm("Supprimer cette opération ?")) return;
+  data.operations=data.operations.filter(o=>o.id!==id);
+  save();render();
+}
+function renderOperations(list,id) {
+  const el=document.getElementById(id);
+  if(!list.length) {
+    el.innerHTML='<p class="muted">Aucune opération pour le moment.</p>';
+    return;
+  }
+  el.innerHTML=list.map(o=>`
+    <div class="item">
+      <div>
+        <strong>${safe(o.name)}</strong>
+        <div class="muted">${new Date(o.date).toLocaleString("fr-FR")}</div>
+      </div>
+      <div style="text-align:right">
+        <strong class="${o.type==="sale"?"positive":"negative"}">
+          ${o.type==="sale"?"+":"-"}${money(o.amount)}
+        </strong>
+        <br><button class="secondary" style="padding:5px 8px;font-size:11px"
+        onclick="removeOperation(${Number(o.id)})">Supprimer</button>
+      </div>
+    </div>`).join("");
+}
+function renderClients() {
+  const el=document.getElementById("clientsList");
+  if(!data.clients.length) {
+    el.innerHTML='<p class="muted">Aucun client enregistré.</p>';
+    return;
+  }
+  el.innerHTML=data.clients.map(c=>`
+    <div class="item">
+      <div><strong>${safe(c.name)}</strong>
+      <div class="muted">${safe(c.phone||"Pas de téléphone")}</div></div>
+      <strong>${money(c.debt)}</strong>
+    </div>`).join("");
+}
+function render() {
+  const sales=data.operations.filter(o=>o.type==="sale").reduce((s,o)=>s+o.amount,0);
+  const expenses=data.operations.filter(o=>o.type==="expense").reduce((s,o)=>s+o.amount,0);
+  document.getElementById("salesTotal").textContent=money(sales);
+  document.getElementById("expensesTotal").textContent=money(expenses);
+  document.getElementById("profit").textContent=money(sales-expenses);
+  renderOperations(data.operations,"recent");
+  renderOperations(data.operations.filter(o=>o.type==="sale"),"salesList");
+  renderOperations(data.operations.filter(o=>o.type==="expense"),"expensesList");
+  renderClients();
+}
+function exportData() {
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download="koro-business-sauvegarde.json";
+  a.click();URL.revokeObjectURL(url);
+}
+function resetData() {
+  if(!confirm("Attention : effacer toutes les ventes, dépenses et clients ?")) return;
+  data={operations:[],clients:[]};
+  save();render();
+}
+load();
+render();
+</script>
+</body>
+</html>
